@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NBA 巨星殿堂 | 頂尖球員數據與檔案</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts (Inter & Noto Sans TC) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 設定 Tailwind 自訂字體與顏色 -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    },
+                    colors: {
+                        nbaBlue: '#1D428A',
+                        nbaRed: '#C8102E',
+                        courtDark: '#0B0F19',
+                        cardDark: '#131A2A',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-courtDark text-slate-100 font-sans antialiased selection:bg-nbaRed selection:text-white min-h-screen flex flex-col">
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-40 bg-courtDark/90 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Logo 區域 -->
+            <div class="flex items-center space-x-3">
+                <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-nbaBlue to-nbaRed shadow-lg shadow-nbaBlue/20">
+                    <!-- 籃球 SVG 圖示 -->
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" stroke-width="2"></circle>
+                        <path stroke-width="2" d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-xl font-black tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">NBA</span>
+                    <span class="text-xl font-bold text-nbaRed ml-1">巨星殿堂</span>
+                </div>
+            </div>
+
+            <!-- 導覽標籤 (桌面版) -->
+            <nav class="hidden md:flex space-x-8 text-sm font-medium text-slate-300">
+                <a href="#featured" class="hover:text-white transition-colors">焦點球星</a>
+                <a href="#roster" class="hover:text-white transition-colors">現役巨星庫</a>
+                <a href="#stats-compare" class="hover:text-white transition-colors">數據指標說明</a>
+            </nav>
+
+            <!-- 快速搜尋按鈕 (手機版切換用) -->
+            <button onclick="document.getElementById('searchInput').focus()" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主視覺區塊 (Hero Section) -->
+    <section id="featured" class="relative overflow-hidden py-12 sm:py-20 border-b border-slate-800/80">
+        <!-- 背景光暈裝飾 -->
+        <div class="absolute top-0 left-1/4 w-96 h-96 bg-nbaBlue/20 rounded-full blur-3xl -z-10"></div>
+        <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-nbaRed/15 rounded-full blur-3xl -z-10"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- 左側文字介紹 -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-xs font-semibold text-amber-400">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span>2025-26 賽季焦點球星檔案庫</span>
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight">
+                        見證籃球最高殿堂的<br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-rose-400">傳奇與現役巨星</span>
+                    </h1>
+                    <p class="text-slate-400 text-base sm:text-lg max-w-2xl leading-relaxed">
+                        深入探索當今 NBA 聯盟最具影響力的球員。從歷史得分王到新生代全能怪物，點擊下方任意球員卡片即可查看完整生涯榮譽、場均數據與技術能力分析。
+                    </p>
+                    <div class="flex flex-wrap gap-4 pt-2">
+                        <a href="#roster" class="px-6 py-3 rounded-xl bg-nbaRed hover:bg-rose-700 text-white font-bold shadow-lg shadow-nbaRed/30 transition transform hover:-translate-y-0.5">
+                            瀏覽全部球星
+                        </a>
+                        <button onclick="openRandomPlayer()" class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold transition">
+                            隨機探索一位球星
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 右側焦點球員展示卡 -->
+                <div class="lg:col-span-5">
+                    <div class="relative rounded-3xl bg-gradient-to-b from-slate-800/90 to-cardDark border border-slate-700/80 p-6 shadow-2xl">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Spotlight Star</span>
+                                <h2 class="text-2xl font-black text-white mt-1">LeBron James</h2>
+                                <p class="text-sm text-slate-400">洛杉磯湖人 • #23 • 前鋒 (SF/PF)</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20 text-xs font-bold">
+                                4x 總冠軍 / MVP
+                            </span>
+                        </div>
+                        
+                        <div class="relative h-56 sm:h-64 rounded-2xl overflow-hidden bg-slate-900 mb-5 flex items-end justify-center border border-slate-800">
+                            <img src="https://cdn.nba.com/headshots/nba/latest/1040x760/2544.png" 
+                                 onerror="this.src='https://placehold.co/600x400/1e293b/f8fafc?text=LeBron+James+%2323'"
+                                 alt="LeBron James" 
+                                 class="w-full h-full object-contain object-bottom pt-4 hover:scale-105 transition duration-500 z-10">
+                            <div class="absolute inset-0 bg-gradient-to-t from-cardDark via-transparent to-purple-900/20"></div>
+                            <div class="absolute bottom-3 left-4 right-4 flex justify-between items-end z-20">
+                                <span class="text-xs text-slate-200 bg-black/60 backdrop-blur-sm px-2.5 py-1 rounded-md border border-white/10">NBA 歷史總得分王</span>
+                            </div>
+                        </div>
+
+                        <!-- 焦點數據條 -->
+                        <div class="grid grid-cols-3 gap-3 text-center">
+                            <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                                <div class="text-xs text-slate-400">生涯場均得分</div>
+                                <div class="text-xl font-black text-white mt-0.5">27.1</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                                <div class="text-xs text-slate-400">生涯場均籃板</div>
+                                <div class="text-xl font-black text-white mt-0.5">7.5</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                                <div class="text-xs text-slate-400">生涯場均助攻</div>
+                                <div class="text-xl font-black text-white mt-0.5">7.4</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 球星名錄與篩選控制區 -->
+    <main id="roster" class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
+        
+        <!-- 標題與篩選器 -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-black text-white">現役頂尖球星名錄</h2>
+                <p class="text-sm text-slate-400 mt-1">點擊卡片檢視詳細球員報告與能力值分佈</p>
+            </div>
+
+            <!-- 搜尋與位置篩選控制項 -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <!-- 搜尋框 -->
+                <div class="relative">
+                    <input type="text" id="searchInput" placeholder="搜尋球員姓名或球隊..." 
+                           class="w-full sm:w-64 pl-10 pr-4 py-2.5 rounded-xl bg-cardDark border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 transition">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+
+                <!-- 位置分類按鈕組 -->
+                <div class="flex bg-cardDark p-1 rounded-xl border border-slate-800 overflow-x-auto" id="positionFilters">
+                    <button data-pos="ALL" class="filter-btn active px-3.5 py-1.5 rounded-lg text-xs font-bold bg-nbaBlue text-white transition whitespace-nowrap">全部</button>
+                    <button data-pos="G" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition whitespace-nowrap">後衛 (G)</button>
+                    <button data-pos="F" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition whitespace-nowrap">前鋒 (F)</button>
+                    <button data-pos="C" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition whitespace-nowrap">中鋒 (C)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 球員卡片網格容器 -->
+        <div id="playersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- 卡片將透過 JavaScript 動態渲染於此 -->
+        </div>
+
+        <!-- 無搜尋結果提示 -->
+        <div id="emptyState" class="hidden text-center py-16 bg-cardDark/50 rounded-3xl border border-slate-800">
+            <p class="text-slate-400 text-lg font-medium">找不到符合條件的 NBA 球員</p>
+            <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm text-white transition">
+                重設篩選條件
+            </button>
+        </div>
+
+        <!-- 數據說明區塊 -->
+        <section id="stats-compare" class="mt-20 p-6 sm:p-8 rounded-3xl bg-cardDark border border-slate-800">
+            <h3 class="text-lg font-bold text-white mb-4 flex items-center">
+                <span class="w-1.5 h-5 bg-nbaRed rounded-full mr-3"></span>
+                籃球數據縮寫指南
+            </h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+                <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80">
+                    <span class="font-black text-blue-400">PPG</span>
+                    <p class="text-slate-300 font-medium mt-1">場均得分</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Points Per Game</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80">
+                    <span class="font-black text-emerald-400">RPG</span>
+                    <p class="text-slate-300 font-medium mt-1">場均籃板</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Rebounds Per Game</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80">
+                    <span class="font-black text-amber-400">APG</span>
+                    <p class="text-slate-300 font-medium mt-1">場均助攻</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Assists Per Game</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80">
+                    <span class="font-black text-rose-400">FG%</span>
+                    <p class="text-slate-300 font-medium mt-1">投籃命中率</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Field Goal Percentage</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 球員詳細資訊彈出視窗 (Modal) -->
+    <div id="playerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm transition-opacity">
+        <div class="relative w-full max-w-2xl bg-cardDark border border-slate-700 rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            
+            <!-- Modal 頂部色塊與關閉按鈕 -->
+            <div id="modalHeaderBg" class="relative h-40 bg-gradient-to-r from-nbaBlue to-slate-900 p-6 flex items-end justify-between overflow-hidden">
+                <button onclick="closeModal()" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+                <div class="flex items-center space-x-4 z-10">
+                    <!-- 球員頭像容器 -->
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-slate-900/80 backdrop-blur-md border-2 border-white/20 overflow-hidden flex-shrink-0 shadow-xl relative">
+                        <img id="modalAvatar" src="" alt="Player Photo" class="w-full h-full object-cover object-top">
+                    </div>
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span id="modalJersey" class="px-2 py-0.5 rounded bg-black/40 text-xs font-black text-white border border-white/15">#30</span>
+                            <span id="modalTeam" class="text-xs font-bold uppercase tracking-wider text-blue-100">Golden State Warriors</span>
+                        </div>
+                        <h3 id="modalName" class="text-xl sm:text-3xl font-black text-white mt-1">Stephen Curry</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal 內容捲動區 -->
+            <div class="p-6 overflow-y-auto space-y-6">
+                <!-- 基本資料標籤 -->
+                <div class="flex flex-wrap gap-2 text-xs">
+                    <span id="modalPos" class="px-3 py-1 rounded-lg bg-slate-800 text-slate-200 font-semibold">位置: 控球後衛 (PG)</span>
+                    <span id="modalHeight" class="px-3 py-1 rounded-lg bg-slate-800 text-slate-200 font-semibold">身高: 188 cm</span>
+                    <span id="modalCountry" class="px-3 py-1 rounded-lg bg-slate-800 text-slate-200 font-semibold">國籍: 美國</span>
+                </div>
+
+                <!-- 球員簡介 -->
+                <div>
+                    <h4 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">球風與生涯簡介</h4>
+                    <p id="modalBio" class="text-slate-300 text-sm leading-relaxed"></p>
+                </div>
+
+                <!-- 核心數據看板 -->
+                <div>
+                    <h4 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">代表賽季場均數據</h4>
+                    <div class="grid grid-cols-4 gap-3 text-center">
+                        <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800">
+                            <div class="text-xs text-slate-400">得分 (PPG)</div>
+                            <div id="modalPpg" class="text-xl font-black text-blue-400 mt-1">26.4</div>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800">
+                            <div class="text-xs text-slate-400">籃板 (RPG)</div>
+                            <div id="modalRpg" class="text-xl font-black text-emerald-400 mt-1">4.5</div>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800">
+                            <div class="text-xs text-slate-400">助攻 (APG)</div>
+                            <div id="modalApg" class="text-xl font-black text-amber-400 mt-1">5.1</div>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800">
+                            <div class="text-xs text-slate-400">命中率 (FG%)</div>
+                            <div id="modalFg" class="text-xl font-black text-rose-400 mt-1">45.0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 技術能力條 (Skill Bars) -->
+                <div>
+                    <h4 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">技術評分指標</h4>
+                    <div class="space-y-3" id="modalSkills">
+                        <!-- 動態生成進度條 -->
+                    </div>
+                </div>
+
+                <!-- 生涯主要榮譽 -->
+                <div>
+                    <h4 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">生涯主要榮譽</h4>
+                    <div id="modalHonors" class="flex flex-wrap gap-2">
+                        <!-- 動態生成榮譽徽章 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 頁尾 -->
+    <footer class="border-t border-slate-800 bg-courtDark py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+            <p>© 2026 NBA 巨星殿堂展示專案。僅供籃球數據與網頁設計展示使用。</p>
+            <p>Built with Tailwind CSS & Modern JavaScript</p>
+        </div>
+    </footer>
+
+    <!-- 資料庫與互動邏輯腳本 -->
+    <script>
+        // NBA 球星資料庫
+        const nbaPlayers = [
+            {
+                id: 1,
+                nbaId: "201939",
+                name: "Stephen Curry",
+                zhName: "史蒂芬·柯瑞",
+                team: "金州勇士 (Warriors)",
+                number: "30",
+                positionGroup: "G",
+                positionLabel: "控球後衛 (PG)",
+                height: "188 cm",
+                country: "美國",
+                colorFrom: "from-blue-600",
+                colorTo: "to-amber-500",
+                badgeBg: "bg-blue-500/10 text-blue-400 border-blue-500/30",
+                stats: { ppg: "26.4", rpg: "4.5", apg: "5.1", fg: "45.0%" },
+                skills: [
+                    { name: "外線三分投射", score: 99 },
+                    { name: "無球跑動與控球", score: 97 },
+                    { name: "籃下終結能力", score: 88 },
+                    { name: "防守壓迫性", score: 78 }
+                ],
+                honors: ["4x NBA 總冠軍", "2x 例行賽 MVP", "1x 總決賽 MVP", "NBA 歷史三分球王", "10x 全明星"],
+                bio: "被公認為籃球史上最偉大的射手，Stephen Curry 憑藉無解的超遠距離三分球與無球跑動能力，徹底改變了現代籃球的進攻空間與戰術體系。"
+            },
+            {
+                id: 2,
+                nbaId: "2544",
+                name: "LeBron James",
+                zhName: "勒布朗·詹姆斯",
+                team: "洛杉磯湖人 (Lakers)",
+                number: "23",
+                positionGroup: "F",
+                positionLabel: "小前鋒 / 大前鋒 (SF/PF)",
+                height: "206 cm",
+                country: "美國",
+                colorFrom: "from-purple-700",
+                colorTo: "to-amber-500",
+                badgeBg: "bg-purple-500/10 text-purple-300 border-purple-500/30",
+                stats: { ppg: "25.7", rpg: "7.3", apg: "8.3", fg: "54.0%" },
+                skills: [
+                    { name: "球場視野與組織", score: 98 },
+                    { name: "身體對抗與突破", score: 96 },
+                    { name: "外線投射穩定度", score: 86 },
+                    { name: "關鍵時刻統治力", score: 97 }
+                ],
+                honors: ["4x NBA 總冠軍", "4x 例行賽 MVP", "4x 總決賽 MVP", "NBA 歷史總得分王", "20x 全明星"],
+                bio: "擁有無與倫比的運動能力、籃球智商與巔峰續航力，LeBron James 是聯盟史上首位達成「40000分 + 10000籃板 + 10000助攻」里程碑的傳奇全能巨星。"
+            },
+            {
+                id: 3,
+                nbaId: "203999",
+                name: "Nikola Jokić",
+                zhName: "尼古拉·約基奇",
+                team: "丹佛金塊 (Nuggets)",
+                number: "15",
+                positionGroup: "C",
+                positionLabel: "中鋒 (C)",
+                height: "211 cm",
+                country: "塞爾維亞",
+                colorFrom: "from-sky-700",
+                colorTo: "to-yellow-500",
+                badgeBg: "bg-sky-500/10 text-sky-300 border-sky-500/30",
+                stats: { ppg: "26.4", rpg: "12.4", apg: "9.0", fg: "58.3%" },
+                skills: [
+                    { name: "高位策應與傳球", score: 99 },
+                    { name: "低位腳步與手感", score: 97 },
+                    { name: "籃板卡位意識", score: 95 },
+                    { name: "外線三分投射", score: 85 }
+                ],
+                honors: ["1x NBA 總冠軍", "3x 例行賽 MVP", "1x 總決賽 MVP", "6x 全明星"],
+                bio: "綽號「小丑 (The Joker)」，以次輪第41順位逆襲成為聯盟第一中鋒。擁有歷史級別的傳球視野與柔和手感，能在場上任何位置發動進攻。"
+            },
+            {
+                id: 4,
+                nbaId: "1629029",
+                name: "Luka Dončić",
+                zhName: "盧卡·唐西奇",
+                team: "達拉斯獨行俠 (Mavericks)",
+                number: "77",
+                positionGroup: "G",
+                positionLabel: "控球後衛 / 得分後衛 (PG/SG)",
+                height: "201 cm",
+                country: "斯洛維尼亞",
+                colorFrom: "from-blue-700",
+                colorTo: "to-cyan-500",
+                badgeBg: "bg-cyan-500/10 text-cyan-300 border-cyan-500/30",
+                stats: { ppg: "33.9", rpg: "9.2", apg: "9.8", fg: "48.7%" },
+                skills: [
+                    { name: "擋拆持球進攻", score: 98 },
+                    { name: "後撤步三分球", score: 94 },
+                    { name: "全場跨場長傳", score: 97 },
+                    { name: "節奏掌控能力", score: 99 }
+                ],
+                honors: ["NBA 得分王 (2024)", "5x 年度第一隊", "最佳新秀", "5x 全明星"],
+                bio: "年少成名的歐洲籃球天才，Dončić 擅長利用身材優勢與獨特的慢節奏變速撕裂防線，幾乎每晚都能繳出大三元等級的統治級數據。"
+            },
+            {
+                id: 5,
+                nbaId: "203507",
+                name: "Giannis Antetokounmpo",
+                zhName: "揚尼斯·安戴托昆波",
+                team: "密爾瓦基公鹿 (Bucks)",
+                number: "34",
+                positionGroup: "F",
+                positionLabel: "大前鋒 (PF)",
+                height: "211 cm",
+                country: "希臘",
+                colorFrom: "from-emerald-800",
+                colorTo: "to-stone-500",
+                badgeBg: "bg-emerald-500/10 text-emerald-300 border-emerald-500/30",
+                stats: { ppg: "30.4", rpg: "11.5", apg: "6.5", fg: "61.1%" },
+                skills: [
+                    { name: "禁區衝擊與灌籃", score: 99 },
+                    { name: "協防封阻覆蓋面", score: 96 },
+                    { name: "快攻轉換推進", score: 98 },
+                    { name: "中遠距離投射", score: 74 }
+                ],
+                honors: ["1x NBA 總冠軍", "2x 例行賽 MVP", "1x 總決賽 MVP", "1x 年度最佳防守球員"],
+                bio: "「希臘怪物」擁有驚人的臂展與爆發力，能從三分線外兩步直接跨入禁區完成暴扣，同時具備覆蓋全場的頂級協防能力。"
+            },
+            {
+                id: 6,
+                nbaId: "1641705",
+                name: "Victor Wembanyama",
+                zhName: "維克托·文班亞馬",
+                team: "聖安東尼奧馬刺 (Spurs)",
+                number: "1",
+                positionGroup: "C",
+                positionLabel: "中鋒 / 大前鋒 (C/PF)",
+                height: "224 cm",
+                country: "法國",
+                colorFrom: "from-slate-600",
+                colorTo: "to-zinc-400",
+                badgeBg: "bg-slate-500/20 text-slate-200 border-slate-400/30",
+                stats: { ppg: "21.4", rpg: "10.6", apg: "3.9", fg: "46.5%" },
+                skills: [
+                    { name: "禁區護框與阻攻", score: 99 },
+                    { name: "高個子運球技巧", score: 90 },
+                    { name: "外線拔起跳投", score: 86 },
+                    { name: "進攻籃板威脅", score: 92 }
+                ],
+                honors: ["NBA 最佳新秀 (2024)", "NBA 阻攻王 (3.6 BPG)", "年度最佳防守第一隊"],
+                bio: "劃時代的籃球獨角獸，224公分的身高搭配後衛般的運球協調性與外線手感，在防守端更是讓所有對手不敢輕易挑戰禁區的屏障。"
+            },
+            {
+                id: 7,
+                nbaId: "1628983",
+                name: "Shai Gilgeous-Alexander",
+                zhName: "謝伊·吉爾傑斯-亞歷山大",
+                team: "奧克拉荷馬雷霆 (Thunder)",
+                number: "2",
+                positionGroup: "G",
+                positionLabel: "控球後衛 (PG)",
+                height: "198 cm",
+                country: "加拿大",
+                colorFrom: "from-sky-600",
+                colorTo: "to-orange-500",
+                badgeBg: "bg-orange-500/10 text-orange-300 border-orange-500/30",
+                stats: { ppg: "30.1", rpg: "5.5", apg: "6.2", fg: "53.5%" },
+                skills: [
+                    { name: "中距離急停跳投", score: 98 },
+                    { name: "切入造犯規技巧", score: 96 },
+                    { name: "抄截預判能力", score: 94 },
+                    { name: "關鍵球冷靜度", score: 95 }
+                ],
+                honors: ["2x 年度第一隊", "2x 全明星", "MVP 票選第二名"],
+                bio: "當今聯盟最高效的單打得分手之一，SGA 以如絲般滑順的變向步伐與無解的中距離跳投帶領年輕的雷霆隊重返西區巔峰。"
+            },
+            {
+                id: 8,
+                nbaId: "201142",
+                name: "Kevin Durant",
+                zhName: "凱文·杜蘭特",
+                team: "鳳凰城太陽 (Suns)",
+                number: "35",
+                positionGroup: "F",
+                positionLabel: "小前鋒 / 大前鋒 (SF/PF)",
+                height: "211 cm",
+                country: "美國",
+                colorFrom: "from-indigo-800",
+                colorTo: "to-orange-600",
+                badgeBg: "bg-indigo-500/10 text-indigo-300 border-indigo-500/30",
+                stats: { ppg: "27.1", rpg: "6.6", apg: "5.0", fg: "52.3%" },
+                skills: [
+                    { name: "無差別拔起跳投", score: 99 },
+                    { name: "中距離精準度", score: 99 },
+                    { name: "三分外線火力", score: 94 },
+                    { name: "單防與協防干擾", score: 86 }
+                ],
+                honors: ["2x NBA 總冠軍", "1x 例行賽 MVP", "2x 總決賽 MVP", "4x NBA 得分王"],
+                bio: "「死神」杜蘭特擁有中鋒般的身高臂展與頂級後衛的投籃手感，無論面對任何防守者都能輕鬆拔起跳投，是籃球史上最純粹的得分機器。"
+            }
+        ];
+
+        // 狀態管理
+        let currentPosFilter = 'ALL';
+        let currentSearchQuery = '';
+
+        // DOM 元素參考
+        const playersGrid = document.getElementById('playersGrid');
+        const emptyState = document.getElementById('emptyState');
+        const searchInput = document.getElementById('searchInput');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const playerModal = document.getElementById('playerModal');
+
+        // 取得球員官方照片 URL 的輔助函式
+        function getPlayerPhotoUrl(nbaId) {
+            return `https://cdn.nba.com/headshots/nba/latest/1040x760/${nbaId}.png`;
+        }
+
+        // 渲染球員卡片函式
+        function renderPlayers() {
+            const filtered = nbaPlayers.filter(player => {
+                const matchesPos = currentPosFilter === 'ALL' || player.positionGroup === currentPosFilter;
+                const query = currentSearchQuery.toLowerCase().trim();
+                const matchesSearch = player.name.toLowerCase().includes(query) || 
+                                      player.zhName.includes(query) || 
+                                      player.team.toLowerCase().includes(query);
+                return matchesPos && matchesSearch;
+            });
+
+            playersGrid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                playersGrid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            playersGrid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            filtered.forEach(player => {
+                const card = document.createElement('div');
+                card.className = "group relative bg-cardDark rounded-3xl border border-slate-800 hover:border-slate-600 overflow-hidden transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-blue-950/30 cursor-pointer flex flex-col justify-between";
+                card.onclick = () => openModal(player);
+
+                const photoUrl = getPlayerPhotoUrl(player.nbaId);
+                const fallbackUrl = `https://placehold.co/400x300/1e293b/f8fafc?text=%23${player.number}+${encodeURIComponent(player.name)}`;
+
+                card.innerHTML = `
+                    <div>
+                        <!-- 卡片頂部漸層與球員照片 -->
+                        <div class="h-44 bg-gradient-to-br ${player.colorFrom} ${player.colorTo} p-4 flex justify-between items-start relative overflow-hidden">
+                            <span class="z-10 px-2.5 py-1 rounded-lg bg-black/40 backdrop-blur-sm text-white text-xs font-bold border border-white/10">
+                                ${player.positionGroup}
+                            </span>
+                            <span class="text-6xl font-black text-white/20 select-none -mt-2 z-0">
+                                #${player.number}
+                            </span>
+                            <!-- 球員半身大頭照 -->
+                            <img src="${photoUrl}" 
+                                 onerror="this.onerror=null; this.src='${fallbackUrl}';"
+                                 alt="${player.name}"
+                                 class="absolute bottom-0 left-1/2 -translate-x-1/2 h-40 w-auto object-contain object-bottom z-10 group-hover:scale-105 transition-transform duration-300 drop-shadow-[0_8px_12px_rgba(0,0,0,0.6)]">
+                            <div class="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-cardDark to-transparent z-10"></div>
+                        </div>
+
+                        <!-- 球員姓名與球隊 -->
+                        <div class="p-5 pt-2 pb-3">
+                            <p class="text-xs font-semibold text-slate-400">${player.team}</p>
+                            <h3 class="text-xl font-black text-white mt-0.5 group-hover:text-blue-400 transition-colors">${player.name}</h3>
+                            <p class="text-sm text-slate-400">${player.zhName}</p>
+                        </div>
+                    </div>
+
+                    <!-- 卡片底部核心三項數據 -->
+                    <div class="p-5 pt-2">
+                        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-800/80 text-center">
+                            <div>
+                                <span class="text-[11px] text-slate-500 block">PPG</span>
+                                <span class="text-base font-black text-white">${player.stats.ppg}</span>
+                            </div>
+                            <div>
+                                <span class="text-[11px] text-slate-500 block">RPG</span>
+                                <span class="text-base font-black text-white">${player.stats.rpg}</span>
+                            </div>
+                            <div>
+                                <span class="text-[11px] text-slate-500 block">APG</span>
+                                <span class="text-base font-black text-white">${player.stats.apg}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                playersGrid.appendChild(card);
+            });
+        }
+
+        // 開啟球員詳細資訊視窗
+        function openModal(player) {
+            document.getElementById('modalHeaderBg').className = `relative h-40 bg-gradient-to-r ${player.colorFrom} ${player.colorTo} p-6 flex items-end justify-between overflow-hidden`;
+            
+            const modalAvatar = document.getElementById('modalAvatar');
+            modalAvatar.src = getPlayerPhotoUrl(player.nbaId);
+            modalAvatar.onerror = function() {
+                this.onerror = null;
+                this.src = `https://placehold.co/200x200/1e293b/f8fafc?text=%23${player.number}`;
+            };
+
+            document.getElementById('modalJersey').textContent = `#${player.number}`;
+            document.getElementById('modalTeam').textContent = player.team;
+            document.getElementById('modalName').textContent = `${player.name} (${player.zhName})`;
+            document.getElementById('modalPos').textContent = `位置: ${player.positionLabel}`;
+            document.getElementById('modalHeight').textContent = `身高: ${player.height}`;
+            document.getElementById('modalCountry').textContent = `國籍: ${player.country}`;
+            document.getElementById('modalBio').textContent = player.bio;
+
+            document.getElementById('modalPpg').textContent = player.stats.ppg;
+            document.getElementById('modalRpg').textContent = player.stats.rpg;
+            document.getElementById('modalApg').textContent = player.stats.apg;
+            document.getElementById('modalFg').textContent = player.stats.fg;
+
+            // 生成技能進度條
+            const skillsContainer = document.getElementById('modalSkills');
+            skillsContainer.innerHTML = player.skills.map(skill => `
+                <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1">
+                        <span class="text-slate-300">${skill.name}</span>
+                        <span class="text-blue-400">${skill.score} / 100</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-blue-500 to-rose-500 rounded-full" style="width: ${skill.score}%"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            // 生成榮譽徽章
+            const honorsContainer = document.getElementById('modalHonors');
+            honorsContainer.innerHTML = player.honors.map(honor => `
+                <span class="px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold">
+                    🏆 ${honor}
+                </span>
+            `).join('');
+
+            playerModal.classList.remove('hidden');
+            playerModal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // 關閉視窗
+        function closeModal() {
+            playerModal.classList.add('hidden');
+            playerModal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        // 隨機探索一位球星
+        function openRandomPlayer() {
+            const randomIndex = Math.floor(Math.random() * nbaPlayers.length);
+            openModal(nbaPlayers[randomIndex]);
+        }
+
+        // 重設篩選條件
+        function resetFilters() {
+            currentPosFilter = 'ALL';
+            currentSearchQuery = '';
+            searchInput.value = '';
+            filterButtons.forEach(btn => {
+                if (btn.dataset.pos === 'ALL') {
+                    btn.className = "filter-btn active px-3.5 py-1.5 rounded-lg text-xs font-bold bg-nbaBlue text-white transition whitespace-nowrap";
+                } else {
+                    btn.className = "filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition whitespace-nowrap";
+                }
+            });
+            renderPlayers();
+        }
+
+        // 監聽位置篩選按鈕點擊
+        filterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                filterButtons.forEach(btn => {
+                    btn.className = "filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition whitespace-nowrap";
+                });
+                button.className = "filter-btn active px-3.5 py-1.5 rounded-lg text-xs font-bold bg-nbaBlue text-white transition whitespace-nowrap";
+                currentPosFilter = button.dataset.pos;
+                renderPlayers();
+            });
+        });
+
+        // 監聽搜尋輸入框
+        searchInput.addEventListener('input', (e) => {
+            currentSearchQuery = e.target.value;
+            renderPlayers();
+        });
+
+        // 點擊 Modal 外部背景關閉
+        playerModal.addEventListener('click', (e) => {
+            if (e.target === playerModal) {
+                closeModal();
+            }
+        });
+
+        // 支援 ESC 鍵關閉 Modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !playerModal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+
+        // 初始化頁面
+        window.addEventListener('DOMContentLoaded', renderPlayers);
+    </script>
+</body>
+</html>
